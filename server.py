@@ -398,7 +398,9 @@ def main():
     print(f"Carregando o modelo de transcrição '{MODELO}' "
           "(na primeira vez ele é baixado, pode demorar alguns minutos)...")
     modelo = WhisperModel(MODELO, device="cpu", compute_type="int8", cpu_threads=THREADS)
-    app = web.Application()
+    # O navegador manda todos os cookies de "localhost", inclusive os de outros projetos
+    # (logins de sites em desenvolvimento podem passar de 8 KB). Sem folga, a página não abre.
+    app = web.Application(handler_args={"max_field_size": 64 * 1024, "max_line_size": 64 * 1024})
     app.add_routes([web.get("/", rota_pagina),
                     web.get("/captura.js", rota_worklet),
                     web.get("/ws", rota_ws)])
