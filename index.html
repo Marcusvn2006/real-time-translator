@@ -68,10 +68,11 @@
   #legenda span:empty { display: none; }
   #espera { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
             text-align: center; padding: 20px; color: var(--suave); font: italic 20px var(--serif); background: #000; }
-  #pausado { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; align-items: center;
-             justify-content: center; background: rgba(8,7,6,.6); color: #fff; font: italic 34px var(--serif);
-             pointer-events: none; }
-  #pausado small { font: 14px var(--sans); color: #cfc8ba; }
+  #pausado { position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px;
+             background: rgba(16,15,13,.82); color: #fff; font: 13px var(--sans); padding: 6px 12px 6px 10px;
+             border-radius: 6px; border-left: 3px solid var(--acento); pointer-events: none; }
+  #pausado svg { width: 14px; height: 14px; fill: var(--acento); }
+  #pausado small { font-size: 12px; color: #cfc8ba; }
 
   /* ---------- barra do player */
   #barra { display: none; align-items: center; gap: 6px; background: var(--sup); padding: 8px 12px;
@@ -165,7 +166,7 @@
     <video id="video" playsinline></video>
     <div id="legenda"><span></span></div>
     <div id="espera"></div>
-    <div id="pausado" hidden>Pausado<small>clique no vídeo ou aperte Espaço para continuar</small></div>
+    <div id="pausado" hidden><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>Pausado <small>· Espaço para continuar</small></div>
   </section>
   <div id="barra">
     <button id="voltar" hidden title="Voltar 10 s (seta para a esquerda)" aria-label="Voltar 10 segundos">
