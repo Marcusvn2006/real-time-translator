@@ -113,8 +113,12 @@ class Segmentador:
         """Entrega (áudio, início, fim) com os tempos em segundos desde o começo."""
         com_fala = sum(1 for r in self.rms[:corte] if r > LIMIAR)
         if com_fala >= 8:  # ignora estalos com menos de ~0,25 s de fala
+            # o áudio leva 0,3 s de folga antes da fala (para não cortar a primeira sílaba),
+            # mas o início informado é o da fala, senão a voz em português sai adiantada
+            primeiro = next(i for i, r in enumerate(self.rms[:corte]) if r > LIMIAR)
+            inicio = self.inicio + primeiro * 0.03
             fim = self.inicio + (corte - silencio_final) * 0.03
-            saida.append((np.clip(np.concatenate(self.quadros[:corte]), -1, 1), self.inicio, fim))
+            saida.append((np.clip(np.concatenate(self.quadros[:corte]), -1, 1), inicio, fim))
         self.inicio += corte * 0.03
         self.quadros = self.quadros[corte:]
         self.rms = self.rms[corte:]

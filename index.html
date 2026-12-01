@@ -114,6 +114,8 @@
            border-radius: 50%; background: var(--acento); border: 0; }
   #medidor { height: 3px; background: var(--linha); border-radius: 2px; overflow: hidden; margin: 7px 0; }
   #medidor div { height: 100%; width: 0; background: var(--ok); transition: width .1s; }
+  .dica { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+  #sinc { text-align: center; color: var(--texto); }
   label.linha { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; color: var(--texto); font-size: 14px; }
   label.linha input { -webkit-appearance: none; appearance: none; flex: none; width: 34px; height: 20px; border-radius: 10px;
            background: var(--linha); position: relative; cursor: pointer; margin: 0; transition: background .15s; }
@@ -211,6 +213,10 @@
         </label>
         <label>Som capturado
           <div id="medidor"><div></div></div>
+        </label>
+        <label><span class="topo">Sincronia da voz <span class="valor" id="vAjuste">0.0 s</span></span>
+          <input id="ajuste" type="range" min="-1.5" max="1.5" step="0.1" value="0">
+          <span class="dica"><span>← adiantar</span><span id="sinc">Arraste se a voz sair antes ou depois da boca do professor.</span><span>atrasar →</span></span>
         </label>
         <label class="linha">Falar a tradução <input id="falar" type="checkbox" checked></label>
         <label class="linha">Aumentar o atraso sozinho se a voz chegar tarde <input id="auto" type="checkbox" checked></label>
@@ -330,8 +336,15 @@ function mostrarNoHistorico(f) {
   historico.scrollTop = historico.scrollHeight;
 }
 
+const ajuste = () => +$("ajuste").value;   // segundos: positivo atrasa a voz, negativo adianta
 function comecarFrase(f, comVoz) {
   const agora = tempoNaTela();
+  if (comVoz) {                                  // mostra se a voz saiu no tempo ou chegou tarde
+    const dif = agora - (f.inicio + ajuste());
+    $("sinc").textContent = dif > 0.5
+      ? `A última voz saiu ${dif.toFixed(1).replace(".", ",")} s atrasada: o serviço de voz demorou a responder.`
+      : "A última voz saiu no tempo certo.";
+  }
   legenda.textContent = f.pt;
   sumirLegenda = Infinity;
   if (!f.noHistorico) { f.noHistorico = true; mostrarNoHistorico(f); }   // ao voltar o vídeo não repete
@@ -382,7 +395,7 @@ function controlarFala() {
   }
   if (!atual && agora > sumirLegenda) legenda.textContent = "";
   const f = fila[prox];
-  if (!f || atual || agora < f.inicio) return;
+  if (!f || atual || agora < f.inicio + ajuste()) return;
   const querVoz = $("falar").checked && f.pt && !f.semVoz;
   if (querVoz && !f.som && agora < f.inicio + 6) return;           // a voz ainda não chegou
   // atrasou demais e já há outras frases esperando: esta fica só na legenda
@@ -436,6 +449,12 @@ function receber(ev) {
 }
 
 $("atraso").oninput = () => { $("vAtraso").textContent = atraso().toFixed(1) + " s"; };
+$("ajuste").oninput = () => {
+  const v = ajuste();
+  $("vAjuste").textContent = (v > 0 ? "+" : "") + v.toFixed(1) + " s";
+  try { localStorage.setItem("ajusteVoz", v); } catch (e) {}
+};
+try { const v = localStorage.getItem("ajusteVoz"); if (v !== null) { $("ajuste").value = v; $("ajuste").oninput(); } } catch (e) {}
 $("vel").oninput = () => { $("vVel").textContent = (+$("vel").value).toFixed(2) + "x"; };
 $("volPt").oninput = () => { if (atual) atual.som.volume = $("volPt").value; };
 $("volEn").oninput = () => { video.volume = $("volEn").value; };
